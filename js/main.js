@@ -15,7 +15,7 @@ function startLesson(idx) {
   appState.screen = "game"; appState.mode = "lesson"; appState.over = false; appState.flipped = false;
   appState.lessonHint = false; appState.hintArrow = null;
   appState.grid = parseLessonGrid(les.rows); appState.turn = "w";
-  appState.castle = { wK: false, wQ: false, bK: false, bQ: false };
+  appState.castle = cloneCastle(FRESH_CASTLE); for (let k in appState.castle) appState.castle[k] = false;
   appState.ep = null; appState.halfMoves = 0; appState.moves = []; appState.undoStack = []; appState.selected = null; appState.pack = null;
   appState.status = les.title; draw();
 }
@@ -113,38 +113,68 @@ function tapSquare(r, c) {
 
 function renderGridV2(grid, dots, pack, flipped) {
   const board = document.createElement("div");
-  board.className = "board theme-" + appState.boardTheme;
+  board.className = "board theme-" + (appState.boardTheme || "classic");
+  board.style.cssText = "width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:6px;overflow:hidden;position:relative;box-shadow:0 6px 20px rgba(0,0,0,0.55);";
   const rows = Array.from({ length: 8 }, (_, i) => (flipped ? 7 - i : i));
   const cols = Array.from({ length: 8 }, (_, i) => (flipped ? 7 - i : i));
-  const lastMv = appState.moves.length ? appState.moves[appState.moves.length - 1] : null;
-  const chkNow = isKingAttackedStrict(grid, appState.turn);
+  const lastMv = appState.moves && appState.moves.length ? appState.moves[appState.moves.length - 1] : null;
+  let chkNow = false;
+  try { chkNow = isKingAttackedStrict(grid, appState.turn); } catch (e) {}
 
   rows.forEach((r, ri) => cols.forEach((c, ci) => {
     const sq = document.createElement("div");
     const isLight = (r + c) % 2 === 0;
-    const ch = grid[r][c];
+    const ch = grid[r] ? grid[r][c] : null;
     const isKingChk = chkNow && ch && ch.toLowerCase() === "k" && ((ch === "K") === (appState.turn === "w"));
     const isSel = appState.screen === "game" && appState.selected && appState.selected[0] === r && appState.selected[1] === c;
-    const targetMv = dots.find(m => m[2] === r && m[3] === c);
+    const targetMv = (dots || []).find(mv => mv[2] === r && mv[3] === c);
     const isLast = lastMv && ((lastMv[0] === r && lastMv[1] === c) || (lastMv[2] === r && lastMv[3] === c));
 
-    sq.className = "sq " + (isLight ? "light" : "dark")
-      + (isSel ? " sel" : "")
-      + (targetMv ? (ch ? " cap-dot" : " dot") : "")
-      + (isLast ? " last-mv" : "")
-      + (isKingChk ? " check-sq" : "");
+    let bg = isLight ? "#EBECD0" : "#739552";
+    if (appState.boardTheme === "wood") bg = isLight ? "#F0D9B5" : "#B58863";
+    if (appState.boardTheme === "dark") bg = isLight ? "#4B5563" : "#262930";
+    if (isSel || isLast) bg = isLight ? "#F5F682" : "#B9CA43";
+    if (isKingChk) bg = "#E04F4F";
 
-    if (ci === 0) sq.insertAdjacentHTML("beforeend", `<span class="coord-r">${8 - r}</span>`);
-    if (ri === 7) sq.insertAdjacentHTML("beforeend", `<span class="coord-f">${"abcdefgh"[c]}</span>`);
-    if (ch) {
+    sq.style.cssText = `background:${bg};display:grid;place-items:center;position:relative;cursor:pointer;user-select:none;`;
+    const coordColor = isLight ? (appState.boardTheme === "wood" ? "#B58863" : "#739552") : (appState.boardTheme === "wood" ? "#F0D9B5" : "#EBECD0");
+
+    if (ci === 0) {
+      const spR = document.createElement("span");
+      spR.textContent = String(8 - r);
+      spR.style.cssText = `position:absolute;top:2px;left:3px;font-size:10px;font-weight:800;color:${coordColor};pointer-events:none;line-height:1;`;
+      sq.appendChild(spR);
+    }
+    if (ri === 7) {
+      const spF = document.createElement("span");
+      spF.textContent = "abcdefgh"[c];
+      spF.style.cssText = `position:absolute;bottom:2px;right:3px;font-size:10px;font-weight:800;color:${coordColor};pointer-events:none;line-height:1;`;
+      sq.appendChild(spF);
+    }
+    if (ch && typeof SVG_PIECES !== "undefined") {
       const key = (ch === ch.toUpperCase() ? "w" : "b") + ch.toUpperCase();
-      sq.innerHTML += (SVG_PIECES[key] || "");
+      if (SVG_PIECES[key]) {
+        const wrap = document.createElement("div");
+        wrap.style.cssText = "width:86%;height:86%;display:grid;place-items:center;pointer-events:none;z-index:2;";
+        wrap.innerHTML = SVG_PIECES[key];
+        sq.appendChild(wrap);
+      }
+    }
+    if (targetMv) {
+      const dot = document.createElement("div");
+      dot.style.cssText = ch
+        ? "position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(0,0,0,0.18);pointer-events:none;z-index:3;"
+        : "width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,0.16);pointer-events:none;z-index:3;";
+      sq.appendChild(dot);
     }
     sq.onclick = () => tapSquare(r, c);
     board.appendChild(sq);
   }));
+
   const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
-  if (activePack) board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack));
+  if (activePack && typeof buildArrowsV2 === "function") {
+    board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack));
+  }
   return board;
 }
 

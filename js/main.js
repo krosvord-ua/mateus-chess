@@ -113,8 +113,7 @@ function tapSquare(r, c) {
 
 function renderGridV2(grid, dots, pack, flipped) {
   const board = document.createElement("div");
-  board.className = "board theme-" + (appState.boardTheme || "classic");
-  board.style.cssText = "width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:6px;overflow:hidden;position:relative;box-shadow:0 6px 20px rgba(0,0,0,0.55);";
+  board.style.cssText = "width:100%;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:6px;overflow:hidden;position:relative;box-shadow:0 6px 20px rgba(0,0,0,0.55);border:2px solid #2D333B;";
   const rows = Array.from({ length: 8 }, (_, i) => (flipped ? 7 - i : i));
   const cols = Array.from({ length: 8 }, (_, i) => (flipped ? 7 - i : i));
   const lastMv = appState.moves && appState.moves.length ? appState.moves[appState.moves.length - 1] : null;
@@ -124,7 +123,7 @@ function renderGridV2(grid, dots, pack, flipped) {
   rows.forEach((r, ri) => cols.forEach((c, ci) => {
     const sq = document.createElement("div");
     const isLight = (r + c) % 2 === 0;
-    const ch = grid[r] ? grid[r][c] : null;
+    const ch = grid && grid[r] ? grid[r][c] : null;
     const isKingChk = chkNow && ch && ch.toLowerCase() === "k" && ((ch === "K") === (appState.turn === "w"));
     const isSel = appState.screen === "game" && appState.selected && appState.selected[0] === r && appState.selected[1] === c;
     const targetMv = (dots || []).find(mv => mv[2] === r && mv[3] === c);
@@ -136,35 +135,37 @@ function renderGridV2(grid, dots, pack, flipped) {
     if (isSel || isLast) bg = isLight ? "#F5F682" : "#B9CA43";
     if (isKingChk) bg = "#E04F4F";
 
-    sq.style.cssText = `background:${bg};display:grid;place-items:center;position:relative;cursor:pointer;user-select:none;`;
+    sq.style.cssText = `background:${bg};display:grid;place-items:center;position:relative;cursor:pointer;user-select:none;width:100%;height:100%;`;
     const coordColor = isLight ? (appState.boardTheme === "wood" ? "#B58863" : "#739552") : (appState.boardTheme === "wood" ? "#F0D9B5" : "#EBECD0");
 
     if (ci === 0) {
       const spR = document.createElement("span");
       spR.textContent = String(8 - r);
-      spR.style.cssText = `position:absolute;top:2px;left:3px;font-size:10px;font-weight:800;color:${coordColor};pointer-events:none;line-height:1;`;
+      spR.style.cssText = `position:absolute;top:2px;left:3px;font-size:10px;font-weight:800;color:${coordColor};pointer-events:none;line-height:1;z-index:1;`;
       sq.appendChild(spR);
     }
     if (ri === 7) {
       const spF = document.createElement("span");
       spF.textContent = "abcdefgh"[c];
-      spF.style.cssText = `position:absolute;bottom:2px;right:3px;font-size:10px;font-weight:800;color:${coordColor};pointer-events:none;line-height:1;`;
+      spF.style.cssText = `position:absolute;bottom:2px;right:3px;font-size:10px;font-weight:800;color:${coordColor};pointer-events:none;line-height:1;z-index:1;`;
       sq.appendChild(spF);
     }
-    if (ch && typeof SVG_PIECES !== "undefined") {
+    if (ch) {
       const key = (ch === ch.toUpperCase() ? "w" : "b") + ch.toUpperCase();
-      if (SVG_PIECES[key]) {
-        const wrap = document.createElement("div");
-        wrap.style.cssText = "width:86%;height:86%;display:grid;place-items:center;pointer-events:none;z-index:2;";
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "width:86%;height:86%;display:grid;place-items:center;pointer-events:none;z-index:2;";
+      if (typeof SVG_PIECES !== "undefined" && SVG_PIECES[key]) {
         wrap.innerHTML = SVG_PIECES[key];
-        sq.appendChild(wrap);
+      } else {
+        wrap.innerHTML = `<img src="assets/pieces/2d-matte/${key}.png" style="width:100%;height:100%;object-fit:contain">`;
       }
+      sq.appendChild(wrap);
     }
     if (targetMv) {
       const dot = document.createElement("div");
       dot.style.cssText = ch
-        ? "position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(0,0,0,0.18);pointer-events:none;z-index:3;"
-        : "width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,0.16);pointer-events:none;z-index:3;";
+        ? "position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(0,0,0,0.22);pointer-events:none;z-index:3;"
+        : "width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,0.2);pointer-events:none;z-index:3;";
       sq.appendChild(dot);
     }
     sq.onclick = () => tapSquare(r, c);
@@ -173,7 +174,7 @@ function renderGridV2(grid, dots, pack, flipped) {
 
   const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
   if (activePack && typeof buildArrowsV2 === "function") {
-    board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack));
+    try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
   return board;
 }
@@ -301,7 +302,7 @@ function draw() {
     const lesObj = isLes ? ACADEMY_LESSONS[appState.lessonIdx] : null;
     const hintPack = (isLes && appState.lessonHint) ? { options: [{ mv: [lesObj.fromR, lesObj.fromC, lesObj.toR, lesObj.toC] }], selectedIdx: 0 } : null;
 
-    root.appendChild(renderGridV2(appState.grid, dots, isLes ? hintPack : (appState.mode === "trainer" ? appState.pack : null), isOn ? appState.online.mySide === "b" : appState.flipped));
+    try { root.appendChild(renderGridV2(appState.grid, dots, isLes ? hintPack : (appState.mode === "trainer" ? appState.pack : null), isOn ? appState.online.mySide === "b" : appState.flipped)); } catch(err) { const eb = document.createElement("div"); eb.style.cssText="background:#7f1d1d;color:#fff;padding:10px;border-radius:8px;font-size:12px"; eb.textContent="Помилка дошки: " + err.message; root.appendChild(eb); }
 
     if (appState.mode === "trainer") root.appendChild(renderTrainerPanelV2(appState, draw));
 

@@ -286,7 +286,30 @@ function draw() {
     const dots = appState.selected ? leg.filter(m => m[0] === appState.selected[0] && m[1] === appState.selected[1]) : [];
     const lesObj = isLes ? ACADEMY_LESSONS[appState.lessonIdx] : null;
     const hintPack = (isLes && appState.lessonHint) ? { options: [{ mv: [lesObj.fromR, lesObj.fromC, lesObj.toR, lesObj.toC] }], selectedIdx: 0 } : null;
-    root.appendChild(window.renderGridV2(appState.grid, dots, isLes ? hintPack : (appState.mode === "trainer" ? appState.pack : null), isOn ? appState.online.mySide === "b" : appState.flipped));
+    root.appendChild(window.renderGridV2(appState.grid, dots, null, isOn ? appState.online.mySide === "b" : appState.flipped));
+
+  let arrowList = [];
+  if (appState.hintArrow) arrowList.push({ mv: appState.hintArrow, color: "#16a34a" });
+  else if (isLes && appState.lessonHint) arrowList.push({ mv: [lesObj.fromR, lesObj.fromC, lesObj.toR, lesObj.toC], color: "#16a34a" });
+  else if (appState.mode === "trainer" && !appState.over) {
+    try {
+      const b1 = searchBestMoveTimed(appState.grid, appState, appState.turn, 2).move;
+      if (b1) arrowList.push({ mv: b1, color: "#16a34a" });
+    } catch (e) {}
+  }
+  const boardEl = root.querySelector("div[style*='aspect-ratio:1/1']");
+  if (boardEl && arrowList.length) {
+    const fl = isOn ? appState.online.mySide === "b" : appState.flipped;
+    let svgInner = `<defs><marker id="ah-g" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="#15803d"/></marker></defs>`;
+    arrowList.forEach(a => {
+      const [r1, c1, r2, c2] = a.mv;
+      const x1 = ((fl ? 7 - c1 : c1) + 0.5) * 12.5, y1 = ((fl ? 7 - r1 : r1) + 0.5) * 12.5;
+      const x2 = ((fl ? 7 - c2 : c2) + 0.5) * 12.5, y2 = ((fl ? 7 - r2 : r2) + 0.5) * 12.5;
+      svgInner += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" opacity="0.88" marker-end="url(#ah-g)"/>`;
+    });
+    boardEl.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:10">${svgInner}</svg>`);
+  }
+
     
     if (isLes) {
       const lRow = document.createElement("div"); lRow.className = "row-2";

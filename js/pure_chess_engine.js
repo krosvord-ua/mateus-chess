@@ -144,6 +144,11 @@ window.fastStaticEval = function(g, side) {
 };
 
 window.searchBestMoveTimed = function(g, meta, side, depth) {
+  const mvs0 = validMoves(g, side, meta);
+  if (!mvs0.length) return { move: null, score: 0 };
+  if (depth === 1 && Math.random() < 0.65) {
+    return { move: mvs0[Math.floor(Math.random() * mvs0.length)], score: 0 };
+  }
   const mvs = validMoves(g, side, meta);
   if (!mvs.length) return { move: null, score: 0 };
   let bestMv = mvs[0], bestSc = -99999;

@@ -1,46 +1,3 @@
-
-window.playOpeningLine = function(idx) {
-  const op = OPENING_BOOK_LINES[idx];
-  if (!op) return;
-  stopOnlineV2(appState);
-  appState.screen = "game";
-  appState.mode = "trainer";
-  appState.over = false;
-  appState.summary = null;
-  appState.playerSide = "w";
-  appState.flipped = false;
-  appState.grid = startGrid();
-  appState.turn = "w";
-  appState.castle = cloneCastle(FRESH_CASTLE);
-  appState.ep = null;
-  appState.halfMoves = 0;
-  appState.moves = [];
-  appState.undoStack = [];
-  appState.selected = null;
-  appState.hintArrow = null;
-  syncClocksFromPreset(appState);
-
-  for (let uci of op.seq) {
-    const r1 = 8 - parseInt(uci[1], 10);
-    const c1 = uci.charCodeAt(0) - 97;
-    const r2 = 8 - parseInt(uci[3], 10);
-    const c2 = uci.charCodeAt(2) - 97;
-    const leg = validMoves(appState.grid, appState.turn, appState);
-    const mv = leg.find(x => x[0] === r1 && x[1] === c1 && x[2] === r2 && x[3] === c2);
-    if (mv) {
-      stepPiece(appState.grid, mv, appState);
-      appState.moves.push(mv);
-      appState.turn = appState.turn === "w" ? "b" : "w";
-    }
-  }
-  if (appState.turn === "b") {
-    makeBotReply();
-  }
-  appState.pack = typeof buildTrainerPackV2 === "function" ? buildTrainerPackV2(appState) : null;
-  appState.status = "Дебют: " + op.name;
-  draw();
-};
-
 const appState = {
   screen: "menu", mode: "bot", botLevel: "med",
   boardTheme: localStorage.getItem("v2_btheme") || "classic",
@@ -1575,16 +1532,65 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
 draw(); });
   } else if (sc === "theory") {
     root.innerHTML = `<h1 class="title">БАЗА ДЕБЮТІВ</h1><p class="sub">— НАТИСНИ, ЩОБ ВІДПРАЦЮВАТИ —</p>`;
-    OPENING_BOOK_LINES.forEach((op, idx) => {
+    OPENING_BOOK_LINES.forEach(op => {
       const card = document.createElement("div"); card.className = "tr-box";
       card.innerHTML = `<div class="tr-head">${op.name}</div><div class="tr-note">${op.idea}<br><span style="color:#9CA3AF">${op.goals}</span></div>`;
       const goBtn = document.createElement("button"); goBtn.type = "button"; goBtn.className = "tc-pill on";
       goBtn.textContent = "▶ Тренувати цей дебют";
-      goBtn.onclick = () => window.playOpeningLine(idx);
+      goBtn.onclick = () => {
+        appState.customSeq = [...op.seq];
+        appState.playerSide = "w";
+        resetMatch("trainer");
+      };
       card.appendChild(goBtn); root.appendChild(card);
     });
-    addBtn(root, "← Назад у меню", true, () => { appState.screen = "menu"; draw(); });
-  } else {
+    addBtn(root, "← Назад у меню", true, () => { appState.screen = "menu"; 
+window.renderGridV2 = function(grid, dots, pack, flipped) {
+  const board = document.createElement("div");
+  board.style.cssText = "width:100%;max-width:410px;margin:0 auto;aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:6px;overflow:hidden;position:relative;box-shadow:0 6px 20px rgba(0,0,0,0.6);border:2px solid #2D333B;background:#739552;";
+  const rows = Array.from({ length: 8 }, (_, i) => (flipped ? 7 - i : i));
+  const cols = Array.from({ length: 8 }, (_, i) => (flipped ? 7 - i : i));
+  const lastMv = appState.moves && appState.moves.length ? appState.moves[appState.moves.length - 1] : null;
+  let chkNow = false;
+  try { chkNow = isKingAttackedStrict(grid, appState.turn); } catch (e) {}
+
+  rows.forEach((r, ri) => cols.forEach((c, ci) => {
+    const sq = document.createElement("div");
+    const isLight = (r + c) % 2 === 0;
+    const ch = grid && grid[r] ? grid[r][c] : null;
+    const isKingChk = chkNow && ch && ch.toLowerCase() === "k" && ((ch === "K") === (appState.turn === "w"));
+    const isSel = appState.screen === "game" && appState.selected && appState.selected[0] === r && appState.selected[1] === c;
+    const targetMv = (dots || []).find(mv => mv[2] === r && mv[3] === c);
+    const isLast = lastMv && ((lastMv[0] === r && lastMv[1] === c) || (lastMv[2] === r && lastMv[3] === c));
+
+    let bg = isLight ? "#EBECD0" : "#739552";
+    if (appState.boardTheme === "wood") bg = isLight ? "#F0D9B5" : "#B58863";
+    if (appState.boardTheme === "dark") bg = isLight ? "#4B5563" : "#262930";
+    if (isSel || isLast) bg = isLight ? "#F5F682" : "#B9CA43";
+    if (isKingChk) bg = "#E04F4F";
+
+    sq.style.cssText = `background:${bg};display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;user-select:none;aspect-ratio:1/1;overflow:hidden;`;
+    const coordColor = isLight ? (appState.boardTheme === "wood" ? "#B58863" : "#739552") : (appState.boardTheme === "wood" ? "#F0D9B5" : "#EBECD0");
+
+    if (ci === 0) {
+      const spR = document.createElement("span");
+      spR.textContent = String(8 - r);
+      spR.style.cssText = `position:absolute;top:2px;left:3px;font-size:10px;font-weight:800;color:${coordColor};pointer-events:none;line-height:1;z-index:1;`;
+      sq.appendChild(spR);
+    }
+    if (ri === 7) {
+      const spF = document.createElement("span");
+      spF.textContent = "abcdefgh"[c];
+      spF.style.cssText = `position:absolute;bottom:2px;right:3px;font-size:10px;font-weight:800;color:${coordColor};pointer-events:none;line-height:1;z-index:1;`;
+      sq.appendChild(spF);
+    }
+    if (ch) {
+      const key = (ch === ch.toUpperCase() ? "w" : "b") + ch.toUpperCase();
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "width:84%;height:84%;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2;";
+      if (typeof SVG_PIECES !== "undefined" && SVG_PIECES[key]) {
+        wrap.innerHTML = SVG_PIECES[key];
+      } else {
         wrap.innerHTML = `<img src="assets/pieces/2d-matte/${key}.png" style="width:100%;height:100%;object-fit:contain">`;
       }
       sq.appendChild(wrap);

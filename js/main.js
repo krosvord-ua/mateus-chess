@@ -85,6 +85,7 @@ function tapSquare(r, c) {
         draw(); return;
       }
       if (appState.mode !== "online") pushUndoSnap(appState);
+      const prevEv = typeof fastStaticEval === "function" ? fastStaticEval(appState.grid, appState.playerSide) : 0;
       const isCap = !!appState.grid[r][c], mover = appState.turn;
       stepPiece(appState.grid, mv, appState); appState.moves.push(mv);
       if (appState.mode === "online") sendOnlineV2(appState, { type: "move", mv });
@@ -93,6 +94,8 @@ function tapSquare(r, c) {
       makeBotReply();
       const nextLeg = validMoves(appState.grid, appState.turn, appState), chk = isKingAttackedStrict(appState.grid, appState.turn);
       V2Audio.play(chk ? "check" : (isCap ? "capture" : "move"));
+      const postEv = typeof fastStaticEval === "function" ? fastStaticEval(appState.grid, appState.playerSide) : 0;
+      if (typeof evaluateMoveStory === "function") lastMoveBadge = evaluateMoveStory(prevEv, postEv, chk, isCap);
       if (!nextLeg.length) {
         const sc = !chk ? 0.5 : (appState.mode === "online" ? (appState.turn !== appState.online.mySide ? 1 : 0) : (appState.turn !== appState.playerSide ? 1 : 0));
         finishV2Match(appState, sc, chk ? "Мат" : "Пат");
@@ -298,7 +301,8 @@ function draw() {
     }
 
     const tip = document.createElement("div"); tip.className = "coach-tip";
-    tip.textContent = isLes ? ("🎯 Завдання: " + lesObj.goal) : explainPositionPro(appState);
+    if (isLes) { tip.textContent = "🎯 Завдання: " + lesObj.goal; }
+    else { tip.innerHTML = `<span class="ttt-badge ${lastMoveBadge.cls}">${lastMoveBadge.text}</span><br>${explainPositionPro(appState)}`; }
     root.appendChild(tip);
   }
   mountV2Overlays(appState);

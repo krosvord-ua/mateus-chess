@@ -79,7 +79,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -108,8 +109,10 @@ function resetMatch(mode) {
   syncClocksFromPreset(appState);
 
   const opObj = PRE_OPENINGS.find(o => o.id === appState.preOpening);
-  if (opObj && opObj.seq.length) {
-    for (let uci of opObj.seq) {
+  const seqToPlay = (appState.customSeq && appState.customSeq.length) ? appState.customSeq : (opObj ? opObj.seq : []);
+  appState.customSeq = null;
+  if (seqToPlay.length) {
+    for (let uci of seqToPlay) {
       const r1 = 8 - parseInt(uci[1], 10), c1 = uci.charCodeAt(0) - 97;
       const r2 = 8 - parseInt(uci[3], 10), c2 = uci.charCodeAt(2) - 97;
       const mv = validMoves(appState.grid, appState.turn, appState).find(m => m[0] === r1 && m[1] === c1 && m[2] === r2 && m[3] === c2);
@@ -181,7 +184,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -260,7 +264,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -351,7 +356,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -441,7 +447,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -515,7 +522,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -602,7 +610,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -672,7 +681,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -742,7 +752,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -812,7 +823,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -882,7 +894,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -960,7 +973,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -1040,7 +1054,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -1115,7 +1130,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -1185,7 +1201,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -1258,7 +1275,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -1335,7 +1353,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -1414,7 +1433,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -1501,7 +1521,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -1517,8 +1538,9 @@ draw(); });
       const goBtn = document.createElement("button"); goBtn.type = "button"; goBtn.className = "tc-pill on";
       goBtn.textContent = "▶ Тренувати цей дебют";
       goBtn.onclick = () => {
-        const f = PRE_OPENINGS.find(x => x.seq.join("") === op.seq.join(""));
-        appState.preOpening = f ? f.id : "free"; resetMatch("trainer");
+        appState.customSeq = [...op.seq];
+        appState.playerSide = "w";
+        resetMatch("trainer");
       };
       card.appendChild(goBtn); root.appendChild(card);
     });
@@ -1584,7 +1606,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -1682,7 +1705,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -1754,7 +1778,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -1827,7 +1852,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -1899,7 +1925,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -1972,7 +1999,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -2045,7 +2073,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -2116,7 +2145,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }
@@ -2205,7 +2235,8 @@ window.renderGridV2 = function(grid, dots, pack, flipped) {
     board.appendChild(sq);
   }));
 
-  const activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  let activePack = appState.hintArrow ? { options: [{ mv: appState.hintArrow }], selectedIdx: 0 } : pack;
+  if (!activePack && appState.mode === 'trainer' && typeof computeCoachArrows === 'function') { try { const arr = computeCoachArrows(grid, appState.turn, []); if (arr && arr.length) activePack = { options: arr.map(a => ({ mv: [a.fromR, a.fromC, a.toR, a.toC] })), selectedIdx: 0 }; } catch(e){} }
   if (activePack && typeof buildArrowsV2 === "function") {
     try { board.insertAdjacentHTML("beforeend", buildArrowsV2(activePack)); } catch (e) {}
   }

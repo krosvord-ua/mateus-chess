@@ -45,7 +45,7 @@ const ACADEMY_LESSONS = [
     desc: "На старті пішак f7 захищений лише королем. Ферзь за підтримки слона c4 ставить мат.",
     goal: "Забери ферзем пішак f7 (h5 → f7).",
     fromR: 3, fromC: 7, toR: 1, toC: 5,
-    rows: ["r1bqkbnr","pppp.ppp","..n.....","....p..Q","..B.P...","........","PPPP.PPP","RNB.K.NR"]
+    rows: ["r.bqkbnr","pppp.ppp","..n.....","....p..Q","..B.P...","........","PPPP.PPP","RNB.K.NR"]
   },
   {
     level: "🟡 Рівень 2 · Любитель (Тактика)",
@@ -92,7 +92,7 @@ const PRE_OPENINGS = [
 ];
 
 function parseLessonGrid(rows) {
-  return rows.map(r => r.split("").map(ch => ch === "." ? null : ch));
+  return rows.map(r => r.split("").map(ch => ch === "." ? "" : ch));
 }
 
 function calcMaterialInfo(grid, mySide) {
@@ -115,18 +115,31 @@ function calcMaterialInfo(grid, mySide) {
 }
 
 function explainPositionPro(st) {
-  const chk = isKingAttackedStrict(st.grid, st.turn);
-  if (chk) return "⚠️ ШАХ! Твій король під прямим ударом — захисти його, перекрий лінію або відійди.";
+  try {
+    if (typeof buildPositionReport === "function") {
+      const rep = buildPositionReport(st.grid, st.turn);
+      if (rep && rep.summary) return rep.summary;
+    }
+    const chk = typeof isKingAttackedStrict === "function" ? isKingAttackedStrict(st.grid, st.turn) : false;
+    if (chk) return "⚠️ ШАХ! Твій король під прямим ударом — захисти його, перекрий лінію або відійди.";
+    if (typeof findSeriousThreats === "function") {
+      const thr = findSeriousThreats(st.grid, st.turn);
+      if (thr && thr.length) return "🚨 Загроза: " + thr[0];
+    }
+    if (typeof findHangingPieces === "function") {
+      const hang = findHangingPieces(st.grid, st.turn);
+      if (hang && hang.length) return "🎯 Увага на незахищені фігури: " + hang[0];
+    }
+  } catch (e) {}
   const op = typeof detectOpeningByMoves === "function" ? detectOpeningByMoves(st.moves) : null;
   if (op && op.known && st.moves.length > 0 && st.moves.length <= 12) {
     return `📘 ${op.name}: ${op.idea} Ціль: ${op.goals}`;
   }
-  if (st.mode === "trainer" && st.pack && st.pack.options.length) {
+  if (st.mode === "trainer" && st.pack && st.pack.options && st.pack.options.length) {
     const best = st.pack.options[0];
     return `🎯 Аналіз тренера (${st.pack.phase}): Найсильніший хід ${best.label} (${best.evalTxt}). Зелена стрілка — головний удар, сірі — запасні плани.`;
   }
-  if (st.moves.length < 8) return "💡 Порада дебюту: Захоплюй центр пішаками (e4/d4), виводь коней і слонів та готуй рокіровку.";
-  return "💡 Порада мітельшпілю: Шукай незахищені фігури суперника, атакуй по відкритих лініях і бережи короля.";
+  return "💡 Порада тренера: Контролюй центр (e4/d4), виводь легкі фігури та стеж за захистом кожної фігури.";
 }
 
 function pushUndoSnap(st) {

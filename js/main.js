@@ -336,7 +336,7 @@ function draw() {
     else { tip.innerHTML = `<span class="ttt-badge ${lastMoveBadge.cls}">${lastMoveBadge.text}</span><br>${explainPositionPro(appState)}`; }
     root.appendChild(tip);
   }
-  mountV2Overlays(appState);
+  
 }
 
 window.addEventListener("load", () => {

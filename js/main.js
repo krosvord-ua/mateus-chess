@@ -276,7 +276,7 @@ draw(); return;
 function tapSquare(r, c) {
   if (appState.over || appState.screen !== "game") return;
   if (appState.mode === "online" && appState.turn !== appState.online.mySide) return;
-  const leg = validMoves(appState.grid, appState.turn, appState);
+  let leg = []; try { leg = validMoves(appState.grid, appState.turn, appState); } catch(e) { st.textContent = 'Помилка правил: ' + e.message; }
   if (appState.selected) {
     const [sr, sc] = appState.selected;
     const mv = leg.find(m => m[0] === sr && m[1] === sc && m[2] === r && m[3] === c);
@@ -1609,7 +1609,7 @@ draw(); });
 
     const st = document.createElement("div"); st.className = "status"; st.textContent = appState.status; root.appendChild(st);
 
-    const leg = validMoves(appState.grid, appState.turn, appState);
+    let leg = []; try { leg = validMoves(appState.grid, appState.turn, appState); } catch(e) { st.textContent = 'Помилка правил: ' + e.message; }
     const dots = appState.selected ? leg.filter(m => m[0] === appState.selected[0] && m[1] === appState.selected[1]) : [];
     const lesObj = isLes ? ACADEMY_LESSONS[appState.lessonIdx] : null;
     const hintPack = (isLes && appState.lessonHint) ? { options: [{ mv: [lesObj.fromR, lesObj.fromC, lesObj.toR, lesObj.toC] }], selectedIdx: 0 } : null;

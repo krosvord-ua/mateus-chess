@@ -50,7 +50,7 @@ function resetMatch(mode, customSeq, customTitle) {
   const opObj = PRE_OPENINGS.find(o => o.id === appState.preOpening);
   applyUciSeq(customSeq || (opObj ? opObj.seq : []));
   if (mode === "bot" || mode === "trainer") makeBotReply();
-  appState.pack = mode === "trainer" ? buildTrainerPackV2(appState) : null;
+  appState.pack = mode === "trainer" ? null : null;
   appState.status = customTitle || (appState.turn === appState.playerSide ? "Твій хід" : "Хід суперника");
   draw();
 }
@@ -102,7 +102,7 @@ function tapSquare(r, c) {
         const sc = !chk ? 0.5 : (appState.mode === "online" ? (appState.turn !== appState.online.mySide ? 1 : 0) : (appState.turn !== appState.playerSide ? 1 : 0));
         finishV2Match(appState, sc, chk ? "Мат" : "Пат");
       } else {
-        appState.pack = appState.mode === "trainer" ? buildTrainerPackV2(appState) : null;
+        appState.pack = appState.mode === "trainer" ? null : null;
         appState.status = appState.mode === "online" ? (appState.turn === appState.online.mySide ? "Онлайн: твій хід" : "Онлайн: хід суперника") : (chk ? "Шах! Твій хід" : "Твій хід");
       }
       draw(); return;
@@ -259,7 +259,7 @@ function draw() {
     const lesObj = isLes ? ACADEMY_LESSONS[appState.lessonIdx] : null;
     const hintPack = (isLes && appState.lessonHint) ? { options: [{ mv: [lesObj.fromR, lesObj.fromC, lesObj.toR, lesObj.toC] }], selectedIdx: 0 } : null;
     root.appendChild(window.renderGridV2(appState.grid, dots, isLes ? hintPack : (appState.mode === "trainer" ? appState.pack : null), isOn ? appState.online.mySide === "b" : appState.flipped));
-    if (appState.mode === "trainer" && typeof renderTrainerPanelV2 === "function") root.appendChild(renderTrainerPanelV2(appState, draw));
+    
     if (isLes) {
       const lRow = document.createElement("div"); lRow.className = "row-2";
       addBtn(lRow, "💡 Показати стрілку", false, () => { appState.lessonHint = true; draw(); });

@@ -230,7 +230,35 @@ function draw() {
       const card = document.createElement("div"); card.className = "tr-box";
       card.innerHTML = `<div class="tr-head">${op.name}</div><div class="tr-note">${op.idea}<br><span style="color:#9CA3AF">${op.goals || ""}</span></div>`;
       const goBtn = document.createElement("button"); goBtn.type = "button"; goBtn.className = "tc-pill on"; goBtn.textContent = "▶ Тренувати цей дебют";
-      goBtn.onclick = () => { appState.playerSide = "w"; resetMatch("trainer", op.seq, "Дебют: " + op.name); };
+      goBtn.onclick = () => {
+        try {
+          appState.screen = "game";
+          appState.mode = "trainer";
+          appState.over = false;
+          appState.playerSide = "w";
+          appState.flipped = false;
+          appState.grid = startGrid();
+          appState.turn = "w";
+          appState.castle = cloneCastle(FRESH_CASTLE);
+          appState.ep = null;
+          appState.halfMoves = 0;
+          appState.moves = [];
+          appState.undoStack = [];
+          appState.selected = null;
+          appState.hintArrow = null;
+          for (let uci of (op.seq || [])) {
+            const r1 = 8 - parseInt(uci[1], 10), c1 = uci.charCodeAt(0) - 97;
+            const r2 = 8 - parseInt(uci[3], 10), c2 = uci.charCodeAt(2) - 97;
+            const mv = validMoves(appState.grid, appState.turn, appState).find(x => x[0] === r1 && x[1] === c1 && x[2] === r2 && x[3] === c2);
+            if (mv) { stepPiece(appState.grid, mv, appState); appState.moves.push(mv); appState.turn = appState.turn === "w" ? "b" : "w"; }
+          }
+          if (appState.turn === "b") makeBotReply();
+          appState.status = "Дебют: " + op.name;
+          draw();
+        } catch (err) {
+          alert("Помилка в дебюті: " + err.stack);
+        }
+      };
       card.appendChild(goBtn); root.appendChild(card);
     });
     addBtn(root, "← Назад у меню", true, () => { appState.screen = "menu"; draw(); });
